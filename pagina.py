@@ -270,6 +270,7 @@ tr:target td{{background:var(--ds-color-primary-50)}}
 <button role="tab" data-aba="como">Como funciona</button>
 <button role="tab" data-aba="roteiro">Roteiro para testar</button>
 <button role="tab" data-aba="evolucao">Evolução sem IA</button>
+<button role="tab" data-aba="ideias">Novas ideias</button>
 </nav>
 
 <section id="resumo" class="ativa">
@@ -322,6 +323,10 @@ As marcações ficam só neste navegador.</p>
 <p>Dá para melhorar sem IA, só com o que a carta, o CMS e o Matomo já têm. As primeiras propostas corrigem os furos.
 Depois de cada mudança da X-VIA, o teste roda de novo e o placar mostra se melhorou.</p>
 {propostas}
+</section>
+
+<section id="ideias">
+<div class="doc">{doc("novas-ideias.md")}</div>
 </section>
 </main>
 <script>

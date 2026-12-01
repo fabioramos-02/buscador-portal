@@ -424,6 +424,7 @@ tr:target td{background:var(--ds-color-primary-50)}
 <button role="tab" data-aba="como">Como funciona</button>
 <button role="tab" data-aba="roteiro">Roteiro para testar</button>
 <button role="tab" data-aba="evolucao">Evolução sem IA</button>
+<button role="tab" data-aba="ideias">Novas ideias</button>
 </nav>
 
 <section id="resumo" class="ativa">
@@ -588,6 +589,136 @@ As marcações ficam só neste navegador.</p>
 <p>Dá para melhorar sem IA, só com o que a carta, o CMS e o Matomo já têm. As primeiras propostas corrigem os furos.
 Depois de cada mudança da X-VIA, o teste roda de novo e o placar mostra se melhorou.</p>
 <article><h3>Desempatar pela Visualizações da carta</h3><span class="tag">corrige o furo 1</span><p>O CMS já conta quantas vezes cada carta é aberta no portal novo (aba Métricas da carta, campo view_count), e a API do portal já usa esse número para os &quot;Mais acessados&quot;. Somado à nota da busca, ele põe na frente o serviço mais procurado quando vários têm a palavra no nome, como os 27 de IPVA. Hoje está em 0 porque o portal novo ainda não está em produção: até ter uso, começar com os acessos de cada carta no Matomo do portal antigo. Cuidado já registrado no CMS: ordenar por esse campo põe primeiro quem não tem métrica (NULLS FIRST), então serviço sem visita precisa contar como zero.</p><p><small><b>Buscas do teste que resolve:</b> ipva<br><b>Quem faz:</b> X-VIA soma a métrica à nota; SGD manda os acessos do Matomo para começar.</small></p></article><article><h3>Pôr o nome popular da carta na busca, com o mesmo peso do nome</h3><span class="tag">corrige o furo 2</span><p>A carta da carteira de identidade já diz &quot;fazer RG&quot; no nome popular, mas o buscador novo não lê esse campo.</p><p><small><b>Buscas do teste que resolve:</b> rg, 2 via do rg<br><b>Quem faz:</b> X-VIA codifica (1 linha no índice). Nenhum cadastro novo.</small></p></article><article><h3>Sinônimos e siglas</h3><span class="tag">corrige o furo 2</span><p>Uma lista curta e mantida pela SGD: RG = carteira de identidade = CIN; CNH = habilitação; IE = inscrição estadual.</p><p><small><b>Buscas do teste que resolve:</b> rg, 2 via do rg, indetidade<br><b>Quem faz:</b> SGD mantém a lista; X-VIA liga no dicionário de busca.</small></p></article><article><h3>Apertar a tolerância a erro em palavra curta</h3><span class="tag">corrige o furo 3</span><p>Hoje &quot;carnaval&quot;, &quot;aline&quot; e &quot;sao paulo&quot; trazem serviço sem relação. Exigir semelhança maior quando nenhuma palavra casa de verdade.</p><p><small><b>Buscas do teste que resolve:</b> carnaval, aline, sao paulo<br><b>Quem faz:</b> X-VIA ajusta os limites (wthresh) e o teste deste projeto confere.</small></p></article><article><h3>Curar as palavras-chave a partir das buscas do Matomo, todo mês</h3><p>Pegar as buscas mais feitas e as que não levaram a clique e pôr o termo do cidadão na palavra-chave da carta certa.</p><p><small><b>Buscas do teste que resolve:</b> rg, indetidade, matrícula escolar<br><b>Quem faz:</b> SGD e órgão curam no CMS. Sem código.</small></p></article><article><h3>Mostrar categoria e órgão como filtro na página de resultado</h3><p>O gateway já aceita categoria e órgão. Com o filtro na tela, quem busca &quot;nota fiscal&quot; (22 serviços) chega mais rápido.</p><p><small><b>Buscas do teste que resolve:</b> nota fiscal, inscrição estadual<br><b>Quem faz:</b> X-VIA (tela do portal). Dado já existe na carta.</small></p></article>
+</section>
+
+<section id="ideias">
+<div class="doc"><h1>Novas ideias para o buscador, sem IA</h1>
+<p>Proposta de Antonio (SGD), 01/12/2026. São 8 ideias que não estão na aba "Evolução sem IA". Cada uma diz o
+problema, como funciona, o dado da carta que usa, quem faz e como testar.</p>
+<h2>Ordem sugerida</h2>
+<table>
+<thead>
+<tr>
+<th>Agora</th>
+<th>Próximo</th>
+<th>Depois</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3. Busca curta casa em campo forte</td>
+<td>1. Sigla do órgão</td>
+<td>7. Autocompletar</td>
+</tr>
+<tr>
+<td>2. Verbo e "2ª via"</td>
+<td>4. Sinônimos tirados das buscas</td>
+<td>8. Buscas populares</td>
+</tr>
+<tr>
+<td>6. Saúde da carta para a busca</td>
+<td>5. Fila de buscas que falharam</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Entender o que o cidadão digitou</h2>
+<h3>1. Busca pela sigla do órgão</h3>
+<ul>
+<li><strong>Problema:</strong> quem digita "detran", "sefaz" ou "procon" quer o órgão ou os serviços dele. Hoje a sigla só conta
+  se estiver no nome ou na palavra-chave da carta. O órgão em si não aparece.</li>
+<li><strong>Como funciona:</strong> se a busca é igual à sigla ou ao nome de um órgão ativo, o resultado abre com um card do órgão
+  (nome, telefone, ouvidoria, site) e, abaixo, os serviços dele. Sigla com outra palavra ("detran licenciamento")
+  só filtra os serviços pelo órgão.</li>
+<li><strong>Dado:</strong> <code>organizations.acronym</code>, <code>name</code>, <code>phone</code>, <code>ombudsman_url</code>, <code>website_url</code>, <code>status</code>.</li>
+<li><strong>Quem faz:</strong> X-VIA (regra na busca e card na tela). SGD confere as siglas.</li>
+<li><strong>Testar:</strong> <code>detran</code>, <code>sefaz</code>, <code>procon</code>, <code>detran licenciamento</code>. Acerto: card do órgão no topo.</li>
+</ul>
+<h3>2. Verbo e "2ª via" com o mesmo sentido</h3>
+<ul>
+<li><strong>Problema:</strong> o cidadão fala "tirar", "fazer", "2 via". A carta diz "Emitir", "Solicitar", "Segunda via".
+  "2 via do rg" falha nos dois portais.</li>
+<li>
+<p><strong>Como funciona:</strong> antes de buscar, troca cada forma por uma só:</p>
+<ul>
+<li>"2 via", "2a via", "2ª via", "2° via" e "segunda via" viram "segunda via";</li>
+<li>"tirar", "fazer", "emitir", "solicitar", "pedir" e "requerer" contam como a mesma palavra;</li>
+<li>"pagar", "boleto", "guia" e "débito" contam como a mesma palavra.</li>
+</ul>
+<p>O buscador já entende "consultar" e "consulta" como iguais. Esta lista cobre o que ele não sabe.
+- <strong>Dado:</strong> só a lista, guardada junto com a de sinônimos.
+- <strong>Quem faz:</strong> SGD escreve a lista (umas 20 linhas). X-VIA liga no mesmo dicionário dos sinônimos.
+- <strong>Testar:</strong> <code>2 via do rg</code>, <code>2ª via cnh</code>, <code>tirar rg</code>, <code>pagar ipva</code>.</p>
+</li>
+</ul>
+<h3>3. Busca curta precisa casar em campo forte</h3>
+<ul>
+<li><strong>Problema:</strong> "sao paulo" casa só na descrição de uma carta de frigorífico, e ela vem em 1º. O furo 3 não é só
+  de tolerância a erro: um campo fraco ganha sozinho.</li>
+<li><strong>Como funciona:</strong> busca com 1 ou 2 palavras só traz a carta se pelo menos uma palavra casar em campo forte
+  (nome, nome popular, palavra-chave, sigla do órgão). Casar só na descrição ou em "Quem pode utilizar" passa a
+  valer apenas em busca com 3 palavras ou mais. Se nada passar, a tela diz "nada encontrado".</li>
+<li><strong>Dado:</strong> os mesmos pesos por campo que o buscador já usa.</li>
+<li><strong>Quem faz:</strong> X-VIA (uma condição a mais antes de ordenar).</li>
+<li><strong>Testar:</strong> <code>sao paulo</code>, <code>carnaval</code> e <code>aline</code> não trazem nada. <code>procon</code>, <code>itcd</code> e <code>cnh</code> continuam acertando.</li>
+</ul>
+<h3>4. Sinônimos tirados das próprias buscas</h3>
+<ul>
+<li><strong>Problema:</strong> a lista de sinônimos depende de alguém adivinhar o que o cidadão digita.</li>
+<li><strong>Como funciona:</strong> todo mês, um script lê o Matomo e procura, na mesma visita, uma busca <strong>sem clique</strong> seguida,
+  em até 2 minutos, de outra busca <strong>com clique</strong>. Exemplo: "indetidade", depois "identidade", depois abriu a
+  carta. Os pares que se repetem em 3 visitas ou mais viram uma lista de candidatos: o termo do cidadão e a carta
+  que ele abriu. A SGD aprova e põe o termo na palavra-chave da carta.</li>
+<li><strong>Dado:</strong> visitas do Matomo, com as páginas em ordem (<code>Live.getLastVisitsDetails</code>).</li>
+<li><strong>Quem faz:</strong> SGD (script em Python) e o órgão aprova. Nada muda no código da X-VIA.</li>
+<li><strong>Testar:</strong> cada termo aprovado entra no <code>casos.json</code>, com a carta como resposta certa.</li>
+</ul>
+<h2>Medir e cuidar da carta</h2>
+<h3>5. Fila de buscas que falharam, no BI</h3>
+<ul>
+<li><strong>Problema:</strong> o BI da SETDIG mostra os termos mais buscados, mas não diz quais deram errado. A curadoria mensal
+  não tem lista de trabalho.</li>
+<li><strong>Como funciona:</strong> nova seção no BI: "Que buscas o cidadão fez e não achou?". Para cada termo: quantas buscas,
+  quantas saíram sem abrir nenhum serviço e a carta provável (a mais aberta depois dessa busca). Em ordem de
+  volume e falha.</li>
+<li><strong>Dado:</strong> Matomo. No portal antigo, a página de busca, quem saiu dela e para onde foi. No portal novo, a X-VIA
+  registra a busca no Matomo com o número de resultados. Aí o Matomo já mostra as buscas sem resultado.</li>
+<li><strong>Quem faz:</strong> SGD (coleta e seção no BI). X-VIA só a linha de registro no portal novo.</li>
+<li><strong>Testar:</strong> "rg", "indetidade" e "matrícula escolar" aparecem no topo da fila no período do teste.</li>
+</ul>
+<h3>6. Saúde da carta para a busca</h3>
+<ul>
+<li><strong>Problema:</strong> a palavra-chave é o campo que mais pesa na busca, mas ninguém sabe quantas cartas estão sem ela.</li>
+<li><strong>Como funciona:</strong> relatório "Quais cartas o cidadão tem mais dificuldade de achar?": cartas ativas sem
+  palavra-chave, sem nome popular ou com nome que não começa por verbo ("IPVA - redução…" em vez de "Pedir
+  redução…"), em ordem de acesso. Com resumo por órgão ("SEFAZ: 40 de 120 cartas sem palavra-chave") para cobrar
+  quem edita.</li>
+<li><strong>Dado:</strong> <code>services</code> (<code>keywords</code>, <code>popular_name</code>, <code>name</code>, <code>organization_id</code>, <code>status</code>) e os acessos
+  (<code>service_metrics.view_count</code> no portal novo; Matomo do antigo até lá).</li>
+<li><strong>Quem faz:</strong> SGD (consulta ao CMS e página no BI ou planilha). O órgão corrige no CMS.</li>
+<li><strong>Testar:</strong> a carta da carteira de identidade aparece na lista sem a palavra-chave "rg" antes da correção.</li>
+</ul>
+<h2>Ajudar antes de buscar</h2>
+<h3>7. Autocompletar</h3>
+<ul>
+<li><strong>Problema:</strong> muito erro vem da digitação ("bolitim", "licenciamnto").</li>
+<li><strong>Como funciona:</strong> a partir da 3ª letra, até 6 sugestões: nomes de carta, nomes populares e siglas de órgão que
+  começam com o que foi digitado, em ordem de acesso. Escolher a sugestão abre a carta direto. Funciona pelo
+  teclado, e o leitor de tela anuncia quantas sugestões há.</li>
+<li><strong>Dado:</strong> <code>services.name</code>, <code>popular_name</code>, <code>keywords</code>, <code>organizations.acronym</code>, <code>view_count</code>.</li>
+<li><strong>Quem faz:</strong> X-VIA (caixa de busca do portal). Usar componente do Design System MS, se houver.</li>
+<li><strong>Testar:</strong> digitar "bol", "lice" e "ipv" e conferir a 1ª sugestão.</li>
+</ul>
+<h3>8. Buscas populares abaixo da caixa vazia</h3>
+<ul>
+<li><strong>Problema:</strong> quem chega na busca sem saber o nome do serviço não tem por onde começar.</li>
+<li><strong>Como funciona:</strong> ao clicar na caixa vazia, aparecem 6 a 8 atalhos ("IPVA", "CNH", "Boletim de ocorrência",
+  "Inscrição estadual"), cada um ligado à carta certa. A lista vem das buscas do mês anterior, revista pela SGD
+  para tirar termo sem sentido.</li>
+<li><strong>Dado:</strong> termos mais buscados no Matomo (o BI da SETDIG já tem).</li>
+<li><strong>Quem faz:</strong> SGD manda a lista. X-VIA põe na tela (lista simples no CMS, como a de serviços em destaque).</li>
+<li><strong>Testar:</strong> cada atalho abre a carta prevista.</li>
+</ul></div>
 </section>
 </main>
 <script>
