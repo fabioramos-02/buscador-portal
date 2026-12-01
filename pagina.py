@@ -37,10 +37,15 @@ FUROS = [
      "quem": "X-VIA (uma mudança no índice); SGD mantém a lista de sinônimos."},
     {"titulo": "Busca sem sentido traz serviço",
      "termos": ["carnaval", "aline", "sao paulo"],
-     "o_que": "A tolerância a erro de digitação é larga demais em palavra curta: buscas que não têm a ver com nenhum "
-              "serviço trazem serviço mesmo assim. O cidadão vê resultado errado em vez de \"nada encontrado\".",
-     "correcao": "Exigir semelhança maior quando nenhuma palavra casa de verdade.",
-     "quem": "X-VIA ajusta os limites; este teste confere se melhorou."},
+     "o_que": "A tolerância a erro de digitação aceita palavra que só começa com as mesmas letras, e procura também "
+              "na descrição. Em homologação (01/12/2026), \"paulo\" traz 369 serviços (qualquer palavra com \"pa\"), "
+              "\"pizza\" traz 11 (\"piano\"), \"carnaval\" traz \"cavalete\" e \"aline\" traz \"alinhando\". "
+              "O cidadão vê resultado errado em vez de \"nada encontrado\".",
+     "correcao": "Aceitar erro de digitação só quando faltam poucas letras para a palavra do nome ou da palavra-chave: "
+                 "1 letra trocada em palavra de 3 a 5 letras, 2 em palavra maior. Tirar a descrição da tolerância a "
+                 "erro. Sigla de até 3 letras casa só a palavra inteira (\"rg\" deixa de casar \"RGPS\"). Nas buscas "
+                 "do teste, \"bolitim\", \"indetidade\" e \"licenciamnto\" continuam achando.",
+     "quem": "X-VIA troca a regra no buscador (função levenshtein do PostgreSQL); este teste confere se melhorou."},
 ]
 
 PROPOSTAS = [
@@ -61,9 +66,13 @@ PROPOSTAS = [
     ("Sinônimos e siglas",
      "Uma lista curta e mantida pela SGD: RG = carteira de identidade = CIN; CNH = habilitação; IE = inscrição estadual.",
      "rg, 2 via do rg, indetidade", "SGD mantém a lista; X-VIA liga no dicionário de busca.", 2),
-    ("Apertar a tolerância a erro em palavra curta",
-     "Hoje \"carnaval\", \"aline\" e \"sao paulo\" trazem serviço sem relação. Exigir semelhança maior quando nenhuma palavra casa de verdade.",
-     "carnaval, aline, sao paulo", "X-VIA ajusta os limites (wthresh) e o teste deste projeto confere.", 3),
+    ("Erro de digitação só com poucas letras de diferença",
+     "Hoje basta a palavra começar com as mesmas letras: \"paulo\" casa \"pagamento\", \"pizza\" casa \"piano\". "
+     "A regra passa a contar quantas letras faltam para a palavra do nome ou da palavra-chave: até 1 em palavra de "
+     "3 a 5 letras, até 2 em palavra maior. A descrição sai da tolerância a erro. \"bolitim\", \"indetidade\" e "
+     "\"licenciamnto\" continuam achando; \"arvri\" deixa de achar \"árvore\".",
+     "carnaval, aline, sao paulo, pizza",
+     "X-VIA troca a regra (função levenshtein, no lugar do limite wthresh) e o teste deste projeto confere.", 3),
     ("Mostrar categoria e órgão como filtro na página de resultado",
      "O gateway já aceita categoria e órgão. Com o filtro na tela, quem busca \"nota fiscal\" (22 serviços) chega mais rápido.",
      "nota fiscal, inscrição estadual", "X-VIA (tela do portal). Dado já existe na carta.", None),

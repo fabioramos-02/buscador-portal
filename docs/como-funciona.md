@@ -27,7 +27,7 @@ Task [#1384471](https://tfs.sgi.ms.gov.br/tfs/Global/XVIA/_workitems/edit/138447
 | "de" | nada | palavra sem sentido é descartada |
 | "ipva" | a consulta de débito não aparece entre os 10 primeiros | todos os serviços de IPVA têm "IPVA" no nome; a nota não sabe qual é o mais procurado e põe na frente quem repete a palavra |
 | "rg" | a carteira de identidade não aparece | a carta tem "fazer RG" no nome popular, e o nome popular não entra na busca |
-| "carnaval" | traz "Carteira de Visitante" e "cavalete" | a tolerância a erro é larga demais em palavra curta |
+| "carnaval" | traz "Carteira de Visitante" e "cavalete" | a tolerância a erro aceita palavra que só começa com as mesmas letras e procura também na descrição (correção no furo 3 da página) |
 
 ## O que o editor da carta controla
 
